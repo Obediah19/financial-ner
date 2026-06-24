@@ -1,0 +1,342 @@
+[
+    {
+        "fund_name": "Axis Large Cap Fund",
+        "page": 8
+    },
+    {
+        "fund_name": "Axis Focused Fund",
+        "page": 9
+    },
+    {
+        "fund_name": "Axis ELSS Tax Saver Fund",
+        "page": 10
+    },
+    {
+        "fund_name": "Axis Large & Mid Cap Fund",
+        "page": 11
+    },
+    {
+        "fund_name": "Axis Flexi Cap Fund",
+        "page": 12
+    },
+    {
+        "fund_name": "Axis Multicap Fund",
+        "page": 13
+    },
+    {
+        "fund_name": "Axis Midcap Fund",
+        "page": 14
+    },
+    {
+        "fund_name": "Axis Innovation Fund",
+        "page": 15
+    },
+    {
+        "fund_name": "Axis Small Cap Fund",
+        "page": 16
+    },
+    {
+        "fund_name": "Axis ESG Integration Strategy Fund",
+        "page": 17
+    },
+    {
+        "fund_name": "Axis Quant Fund",
+        "page": 18
+    },
+    {
+        "fund_name": "Axis Value Fund",
+        "page": 19
+    },
+    {
+        "fund_name": "Axis Business Cycles Fund",
+        "page": 20
+    },
+    {
+        "fund_name": "Axis India Manufacturing Fund",
+        "page": 21
+    },
+    {
+        "fund_name": "Axis Consumption Fund",
+        "page": 22
+    },
+    {
+        "fund_name": "Axis Momentum Fund",
+        "page": 23
+    },
+    {
+        "fund_name": "Axis Services Opportunities Fund",
+        "page": 24
+    },
+    {
+        "fund_name": "Axis NIFTY 50 ETF",
+        "page": 25
+    },
+    {
+        "fund_name": "Axis NIFTY Bank ETF",
+        "page": 26
+    },
+    {
+        "fund_name": "Axis NIFTY IT ETF",
+        "page": 27
+    },
+    {
+        "fund_name": "Axis NIFTY Healthcare ETF",
+        "page": 28
+    },
+    {
+        "fund_name": "Axis NIFTY India Consumption ETF",
+        "page": 29
+    },
+    {
+        "fund_name": "Axis BSE Sensex ETF",
+        "page": 30
+    },
+    {
+        "fund_name": "Axis Nifty500 Value 50 ETF",
+        "page": 31
+    },
+    {
+        "fund_name": "Axis Nifty 100 Index Fund",
+        "page": 32
+    },
+    {
+        "fund_name": "Axis Nifty 50 Index Fund",
+        "page": 33
+    },
+    {
+        "fund_name": "Axis BSE Sensex Index Fund",
+        "page": 34
+    },
+    {
+        "fund_name": "Axis Nifty Next 50 Index Fund",
+        "page": 35
+    },
+    {
+        "fund_name": "Axis Nifty Smallcap 50 Index Fund",
+        "page": 36
+    },
+    {
+        "fund_name": "Axis Nifty Midcap 50 Index Fund",
+        "page": 37
+    },
+    {
+        "fund_name": "Axis Nifty IT Index Fund",
+        "page": 38
+    },
+    {
+        "fund_name": "Axis Nifty Bank Index Fund",
+        "page": 39
+    },
+    {
+        "fund_name": "Axis Nifty 500 Index Fund",
+        "page": 40
+    },
+    {
+        "fund_name": "Axis Nifty500 Value 50 Index Fund",
+        "page": 41
+    },
+    {
+        "fund_name": "Axis Nifty500 Momentum 50 Index Fund",
+        "page": 42
+    },
+    {
+        "fund_name": "Axis Nifty500 Quality 50 Index Fund",
+        "page": 43
+    },
+    {
+        "fund_name": "Axis BSE India Sector Leaders Index Fund",
+        "page": 44
+    },
+    {
+        "fund_name": "Axis Multi Factor Passive FoF",
+        "page": 45
+    },
+    {
+        "fund_name": "Axis Global Equity Alpha Fund of Fund",
+        "page": 46
+    },
+    {
+        "fund_name": "Axis Greater China Equity Fund of Fund",
+        "page": 47
+    },
+    {
+        "fund_name": "Axis Global Innovation Fund of Fund",
+        "page": 48
+    },
+    {
+        "fund_name": "Axis Axis NASDAQ 100 US Specific Equity Passive FOF",
+        "page": 47
+    },
+    {
+        "fund_name": "Axis Overnight Fund",
+        "page": 51
+    },
+    {
+        "fund_name": "Axis Liquid Fund",
+        "page": 53
+    },
+    {
+        "fund_name": "Axis Ultra Short Duration Fund",
+        "page": 55
+    },
+    {
+        "fund_name": "Axis Floater Fund",
+        "page": 57
+    },
+    {
+        "fund_name": "Axis Treasury Advantage Fund",
+        "page": 59
+    },
+    {
+        "fund_name": "Axis Money Market Fund",
+        "page": 61
+    },
+    {
+        "fund_name": "Axis Corporate Bond Fund",
+        "page": 63
+    },
+    {
+        "fund_name": "Axis Banking & PSU Debt Fund",
+        "page": 65
+    },
+    {
+        "fund_name": "Axis Short Duration Fund",
+        "page": 67
+    },
+    {
+        "fund_name": "Axis Credit Risk Fund",
+        "page": 69
+    },
+    {
+        "fund_name": "Axis Dynamic Bond Fund",
+        "page": 71
+    },
+    {
+        "fund_name": "Axis Strategic Bond Fund",
+        "page": 73
+    },
+    {
+        "fund_name": "Axis Long Duration Fund",
+        "page": 75
+    },
+    {
+        "fund_name": "Axis Gilt Fund",
+        "page": 77
+    },
+    {
+        "fund_name": "Axis Nifty AAA Bond Plus SDL Apr 2026 50:50 ETF",
+        "page": 79
+    },
+    {
+        "fund_name": "Axis Nifty AAA Bond Plus SDL Apr 2026 50:50 ETF FOF",
+        "page": 81
+    },
+    {
+        "fund_name": "Axis US Specific Treasury Dynamic Debt Passive FOF",
+        "page": 82
+    },
+    {
+        "fund_name": "Axis CRISIL IBX SDL May 2027 Index Fund",
+        "page": 83
+    },
+    {
+        "fund_name": "Axis Nifty SDL September 2026 Debt Index Fund",
+        "page": 85
+    },
+    {
+        "fund_name": "Axis Crisil IBX 50:50 Gilt Plus SDL June 2028 Index Fund",
+        "page": 86
+    },
+    {
+        "fund_name": "Axis Crisil IBX 50:50 Gilt Plus SDL September 2027 Index Fund",
+        "page": 87
+    },
+    {
+        "fund_name": "Axis CRISIL-IBX AAA Bond NBFC - Jun 2027 Index Fund",
+        "page": 88
+    },
+    {
+        "fund_name": "Axis CRISIL-IBX AAA Bond Financial Services - Sep 2027 Index Fund",
+        "page": 89
+    },
+    {
+        "fund_name": "Axis CRISIL-IBX AAA Bond NBFC-HFC - JUN 2027 Index Fund",
+        "page": 90
+    },
+    {
+        "fund_name": "Axis CRISIL-IBX Financial Services 3-6 Months Debt Index Fund",
+        "page": 91
+    },
+    {
+        "fund_name": "Axis Conservative Hybrid Fund",
+        "page": 94
+    },
+    {
+        "fund_name": "Axis Equity Savings Fund",
+        "page": 96
+    },
+    {
+        "fund_name": "Axis Multi Asset Allocation Fund",
+        "page": 98
+    },
+    {
+        "fund_name": "Axis Aggressive Hybrid Fund",
+        "page": 100
+    },
+    {
+        "fund_name": "Axis Children's Fund",
+        "page": 102
+    },
+    {
+        "fund_name": "Axis Balanced Advantage Fund",
+        "page": 104
+    },
+    {
+        "fund_name": "Axis Arbitrage Fund",
+        "page": 106
+    },
+    {
+        "fund_name": "Axis Retirement Fund - Aggressive Plan",
+        "page": 108
+    },
+    {
+        "fund_name": "Axis Retirement Fund - Dynamic Plan",
+        "page": 110
+    },
+    {
+        "fund_name": "Axis Retirement Fund - Conservative Plan",
+        "page": 112
+    },
+    {
+        "fund_name": "Axis Income Plus Arbitrage Active FOF",
+        "page": 114
+    },
+    {
+        "fund_name": "Axis Income Plus Arbitrage Passive FOF",
+        "page": 115
+    },
+    {
+        "fund_name": "Axis Gold Fund",
+        "page": 118
+    },
+    {
+        "fund_name": "Axis Multi-Asset Active FoF",
+        "page": 116
+    },
+    {
+        "fund_name": "Axis Gold and Silver Passive FoF",
+        "page": 117
+    },
+    {
+        "fund_name": "Axis Silver ETF",
+        "page": 119
+    },
+    {
+        "fund_name": "Axis Gold ETF",
+        "page": 120
+    },
+    {
+        "fund_name": "Axis Silver Fund of Fund",
+        "page": 121
+    }
+]
