@@ -124,7 +124,7 @@ def parse_fund_portfolio(cleaned_lines):
             continue
             
         # Fix 1: Header accumulation
-        if line_clean == "PORTFOLIO" or "portfolio as on" in line_clean.lower():
+        if line_clean == "PORTFOLIO" or "portfolio as on" in line_clean.lower() or ("--- PAGE" in line_clean and "PORTFOLIO ---" in line_clean):
             accumulator = []
             current_sector_header = "Unknown"
             continue
@@ -137,7 +137,10 @@ def parse_fund_portfolio(cleaned_lines):
         # Common stray headers
         if ("Company/Instrument" in line_clean or "Industry+" in line_clean or 
             line_clean == "NAV" or line_clean == "% to" or 
-            line_clean == "exposure" or line_clean == "of" or line_clean == "Derivative" or line_clean == "AMFI Classification"):
+            line_clean == "exposure" or line_clean == "of" or line_clean == "Derivative" or 
+            line_clean == "AMFI Classification" or "Name of Instrument" in line_clean or 
+            "% to Net Assets" in line_clean or "MONEY MARKET INSTRUMENTS" in line_clean.upper() or
+            line_clean == "Instrument" or line_clean == "Rating" or line_clean == "Industry"):
             continue
             
         # Fix 2: Company + Sector on same line
