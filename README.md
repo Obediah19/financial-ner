@@ -1,337 +1,497 @@
 # Financial Factsheet Intelligence Pipeline
 
-This repository contains a full-stack, production-ready pipeline that transforms unstructured mutual fund factsheet PDFs into a structured Knowledge Graph capable of complex financial reasoning.
+A financial document processing and knowledge graph system designed to extract structured information from mutual fund factsheets and analyse portfolio relationships across Asset Management Companies (AMCs).
 
-## 🏗️ Architecture Layers
+The project combines Natural Language Processing (NLP), PDF text extraction, rule-based portfolio parsing, and graph-based analysis to transform unstructured financial documents into structured data. It uses a custom-trained spaCy Named Entity Recognition (NER) model to identify financial entities, followed by portfolio extraction and knowledge graph construction.
 
-The system is composed of three interconnected layers:
+The extracted information can be used to examine company holdings, sector exposure, portfolio overlap, and similarities between mutual funds. The system also includes a Streamlit interface that supports natural-language queries over the generated knowledge graph using Google's Gemini API.
 
-### 1. Portfolio Extractor (`src/factsheet_to_json.py`)
-Replaces naive NER with a robust Layout-Aware State Machine Parser. It reads raw PDF text, detects portfolio tables, segments holdings by Fund, and accurately pairs Companies, Sectors, and Percentages using suffix/prefix/inheritance heuristics.
-- **Output:** Clean, structured `.structured.json` files.
+## Key Features
 
-### 2. Knowledge Graph Engine (`src/knowledge_graph.py`)
-Ingests the structured JSON payloads into a `networkx` graph, creating a deeply connected ecosystem.
-- **Nodes:** AMC, Fund, Company, Sector
-- **Edges:** `manages`, `belongs_to`, `holds`, `in_sector`
-- **Capabilities:** Resolves complex queries like sector exposure, overlap analysis, and highest conviction holdings.
+- **Financial Named Entity Recognition:** Identifies financial entities in mutual fund factsheets using a custom-trained spaCy NER model.
+- **PDF Information Extraction:** Extracts text from financial PDF documents using PyMuPDF.
+- **Portfolio Extraction:** Identifies fund holdings, company names, sector classifications, and allocation percentages using layout-aware parsing techniques.
+- **Multi-AMC Support:** Includes specialised table-of-contents extractors for Axis, HDFC, ICICI Prudential, Nippon India, and SBI factsheets.
+- **Financial Knowledge Graph:** Represents relationships between AMCs, mutual funds, companies, and sectors using NetworkX.
+- **Portfolio Analysis:** Supports queries involving company exposure, sector allocation, fund overlap, and portfolio similarity.
+- **Company Name Resolution:** Uses aliases and fuzzy matching to handle variations in company names.
+- **Neo4j Integration:** Exports graph nodes and relationships into CSV files compatible with Neo4j import workflows.
+- **Natural Language Querying:** Provides a Streamlit-based interface using Gemini to interpret user questions and execute corresponding graph queries.
+- **Model Evaluation:** Includes dataset validation and real-world PDF benchmarking utilities.
 
-### 3. Reasoning & Visual Layer (`src/export_neo4j.py` & `src/llm_graph_agent.py`)
-- **Neo4j Export:** Automatically dumps the graph into `nodes.csv` and `edges.csv` for bulk import into Neo4j Aura/Desktop.
-- **Natural Language Q&A:** A lightweight LLM agent wrapper that translates plain-English questions into native graph traversal logic. *(Note: This layer uses a stubbed intent-matcher and is ready for an OpenAI/Gemini API key integration).*
+## Technology Stack
 
----
+| Component | Technologies |
+|---|---|
+| Programming Language | Python |
+| NLP and NER | spaCy |
+| PDF Processing | PyMuPDF |
+| Data Processing | JSON, Python |
+| Knowledge Graph | NetworkX |
+| Entity Matching | RapidFuzz |
+| Interactive Interface | Streamlit |
+| Language Model Integration | Google Gemini API |
+| Graph Database Export | Neo4j CSV Import Format |
 
-## 📊 Generalization Benchmark
+## System Architecture
 
-A primary goal of this project was to ensure the parser does not overfit to specific AMCs. The system was validated against **9 completely different AMFI factsheets**:
+The project is organised into three primary processing layers.
 
-| AMC | Training Set | Status | Holdings Extracted | Sector Coverage |
-| :--- | :---: | :---: | :---: | :---: |
-| HDFC | ✅ | Success | 2,141 | 95% |
-| Nippon | ✅ | Success | 2,393 | 84% |
-| ICICI | ✅ | Success | 1,586 | 81% |
-| SBI | ✅ | Success | 1,351 | 70% |
-| Axis | ✅ | Success | 1,034 | 77% |
-| **DSP** | ❌ (Unseen) | **Success** | **3,661** | **95%** |
-| **Kotak** | ❌ (Unseen) | **Success** | **3,063** | **87%** |
-| Mirae Asset | ❌ (Unseen) | Failed | 134 | 8% |
-| Motilal Oswal | ❌ (Unseen) | Failed | 160 | 65% |
+### 1. Financial Document Processing
 
-**Result: 7/9 AMCs successfully generalize without any retraining**, demonstrating a highly resilient architecture for standard AMFI-compliant PDF layouts.
+The document processing layer extracts text and portfolio information from mutual fund factsheets.
 
----
+It includes:
+- PDF text extraction.
+- Page identification and portfolio section detection.
+- Table-of-contents extraction.
+- Fund identification.
+- Company and sector identification.
+- Portfolio percentage extraction.
+- Structured JSON generation.
 
-## 🚀 Quick Start Demo
+The portfolio extraction pipeline uses a combination of text-cleaning rules, sector recognition, prefix and suffix matching, and inherited sector information to associate holdings with their corresponding classifications.
 
-To see the entire pipeline in action on a single PDF, run the end-to-end demo script:
+### 2. Financial NER and Structured Extraction
+
+The custom spaCy model identifies the following entity categories:
+
+| Entity | Description |
+|---|---|
+| AMC | Asset Management Company |
+| FUND | Mutual fund or investment scheme |
+| COMPANY | Company or financial instrument issuer |
+| SECTOR | Industry or financial sector |
+| PERCENTAGE | Portfolio allocation or holding percentage |
+
+The trained model is stored in the `training_v9/model-best` directory.
+
+The NER pipeline processes extracted PDF text in chunks to accommodate larger financial documents. Detected entities are stored with their text, entity label, and character offsets.
+
+### 3. Knowledge Graph and Financial Analysis
+
+The extracted portfolio information is converted into a directed graph using NetworkX.
+
+The graph contains four primary node categories:
+
+- AMC
+- Fund
+- Company
+- Sector
+
+Relationships between these entities represent portfolio ownership and organisational associations.
+
+| Relationship | Description |
+|---|---|
+| `manages` | AMC manages a mutual fund |
+| `holds` | Fund holds a company or instrument |
+| `in_sector` | Company belongs to a sector |
+
+Holding percentages are stored as attributes of the corresponding `holds` relationships.
+
+The resulting graph supports financial relationship analysis without requiring every query to reprocess the original PDF documents.
+
+## Project Structure
+
+```text
+financial-ner/
+│
+├── data/
+│   └── neo4j/
+│       ├── nodes.csv
+│       └── edges.csv
+│
+├── models/
+│   └── financial_ner_v6/
+│
+├── processed/
+│   ├── final_dataset.json
+│   ├── gold_dataset.json
+│   ├── platinum_dataset.json
+│   ├── ner_sentences.json
+│   ├── fund_ontology.json
+│   ├── sector_ontology.json
+│   └── spacy_training_data_v*.json
+│
+├── src/
+│   ├── factsheet_to_json.py
+│   ├── predict.py
+│   ├── predict_factsheet.py
+│   ├── predict_portfolio.py
+│   ├── entity_extraction.py
+│   ├── text_extraction.py
+│   ├── portfolio_extractor.py
+│   ├── crop_recommender.py
+│   │
+│   ├── knowledge_graph.py
+│   ├── export_neo4j.py
+│   ├── llm_graph_agent.py
+│   ├── chat_app.py
+│   │
+│   ├── toc_extractor.py
+│   ├── toc_extractors/
+│   │   ├── axis.py
+│   │   ├── hdfc.py
+│   │   ├── icici.py
+│   │   ├── nippon.py
+│   │   └── sbi.py
+│   │
+│   ├── dataset_generator.py
+│   ├── generate_ner_dataset.py
+│   ├── generate_spacy_data.py
+│   ├── combine_all_v9.py
+│   ├── evaluate_real_world.py
+│   └── validate_dataset.py
+│
+├── training_v7/
+├── training_v8a/
+├── training_v9/
+│   ├── model-best/
+│   └── model-last/
+│
+├── README.md
+└── .gitignore
+```
+
+*The directory structure is representative of the repository. Additional dataset-generation, debugging, evaluation, and model-training scripts are included.*
+
+## Installation and Setup
+
+### Prerequisites
+
+Ensure that the following are installed:
+
+- Python 3.10 or later
+- Git
+- pip
+- A compatible spaCy installation
+- A Google Gemini API key for the Streamlit natural-language interface
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Obediah19/financial-ner.git
+
+cd financial-ner
+```
+
+### 2. Create a Virtual Environment
+
+**Windows PowerShell**
 
 ```powershell
+python -m venv venv
+
+.\venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS**
+
+```bash
+python3 -m venv venv
+
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+The project uses the following Python libraries:
+
+```bash
+pip install spacy
+pip install pymupdf
+pip install networkx
+pip install rapidfuzz
+pip install streamlit
+pip install google-generativeai
+```
+
+For additional functionality and dataset processing, install the relevant dependencies required by the scripts being used.
+
+The repository currently does not contain a root-level `requirements.txt` file.
+
+### 4. Prepare the Model
+
+The repository includes trained spaCy model artifacts.
+
+The V9 model is located at:
+
+```text
+training_v9/model-best/
+```
+
+Load the model using:
+
+```python
+import spacy
+
+nlp = spacy.load("training_v9/model-best")
+```
+
+The model metadata specifies spaCy version compatibility as:
+
+```text
+>=3.8.13,<3.9.0
+```
+
+Use a compatible spaCy version when loading the model.
+
+### 5. Prepare the Input Documents
+
+The PDF processing scripts expect factsheets to be organised under:
+
+```text
+raw/
+└── factsheets/
+    ├── axis/
+    ├── hdfc/
+    ├── icici/
+    ├── nippon/
+    └── sbi/
+```
+
+The raw factsheets are not included in the tracked repository. Add the relevant PDF files before running the extraction pipeline.
+
+## Running the Application
+
+### 1. Extract Entities from a PDF
+
+To run the trained NER model against a financial PDF:
+
+```bash
 cd src
-py demo.py ../raw/factsheets/dsp/DSP_001.pdf
+
+python predict.py ../raw/factsheets/AXIS_001.pdf
 ```
 
-The script will:
-1. Extract all holdings and assign them to specific funds.
-2. Spin up an in-memory knowledge graph.
-3. Run analytical managerial queries (Exposure, Overlap, Similarity) and print the results.
+The script performs the following operations:
 
----
+1. Opens the PDF.
+2. Extracts text from its pages.
+3. Processes the extracted text in chunks.
+4. Runs the trained spaCy NER model.
+5. Identifies the configured financial entity categories.
+6. Groups the extracted entities by label.
+7. Saves the predictions as a JSON file.
 
-## 💾 Graph Export (Neo4j)
+The output is saved alongside the input PDF with the `.predictions.json` extension.
 
-To export the entire processed corpus (5,500+ nodes, 20,000+ edges) into a Neo4j Graph Database:
+### 2. Extract Structured Factsheet Information
 
-```powershell
+To process an entire factsheet and generate structured portfolio information:
+
+```bash
 cd src
-py export_neo4j.py
-```
-This will generate `nodes.csv` and `edges.csv` inside the `data/neo4j/` directory.
-```
-financial-ner
-├─ data
-│  └─ neo4j
-│     ├─ edges.csv
-│     └─ nodes.csv
-├─ docs
-├─ final
-├─ models
-│  └─ financial_ner_v6
-│     ├─ config.cfg
-│     ├─ meta.json
-│     ├─ ner
-│     │  ├─ cfg
-│     │  ├─ model
-│     │  └─ moves
-│     ├─ tok2vec
-│     │  ├─ cfg
-│     │  └─ model
-│     ├─ tokenizer
-│     └─ vocab
-│        ├─ key2row
-│        ├─ lookups.bin
-│        ├─ strings.json
-│        ├─ vectors
-│        └─ vectors.cfg
-├─ processed
-│  ├─ amc_ontology.json
-│  ├─ axis_001_toc.json
-│  ├─ axis_002_toc.json
-│  ├─ axis_003_toc.json
-│  ├─ axis_004_toc.json
-│  ├─ axis_entities.json
-│  ├─ final_dataset.json
-│  ├─ final_dataset_v1.json
-│  ├─ fund_ontology.json
-│  ├─ gold_dataset.json
-│  ├─ hdfc_001_toc.json
-│  ├─ hdfc_002_toc.json
-│  ├─ hdfc_003_toc.json
-│  ├─ hdfc_004_toc.json
-│  ├─ icici_001_toc.json
-│  ├─ icici_002_toc.json
-│  ├─ icici_003_toc.json
-│  ├─ icici_004_toc.json
-│  ├─ ner_sentences.json
-│  ├─ nippon_001_toc.json
-│  ├─ nippon_002_toc.json
-│  ├─ nippon_003_toc.json
-│  ├─ nippon_004_toc.json
-│  ├─ platinum_dataset.json
-│  ├─ sbi_001_toc.json
-│  ├─ sbi_002_toc.json
-│  ├─ sbi_003_toc.json
-│  ├─ sbi_004_toc.json
-│  ├─ sector_ontology.json
-│  ├─ spacy_training_axis_001.json
-│  ├─ spacy_training_axis_002.json
-│  ├─ spacy_training_axis_003.json
-│  ├─ spacy_training_axis_004.json
-│  ├─ spacy_training_data.json
-│  ├─ spacy_training_data_v6.json
-│  ├─ spacy_training_data_v7.json
-│  ├─ spacy_training_data_v7_sample.json
-│  ├─ spacy_training_data_v8a.json
-│  ├─ spacy_training_data_v9.json
-│  ├─ spacy_training_hdfc_001.json
-│  ├─ spacy_training_hdfc_002.json
-│  ├─ spacy_training_hdfc_003.json
-│  ├─ spacy_training_hdfc_004.json
-│  ├─ spacy_training_icici_001.json
-│  ├─ spacy_training_icici_002.json
-│  ├─ spacy_training_icici_003.json
-│  ├─ spacy_training_icici_004.json
-│  ├─ spacy_training_nippon_001.json
-│  ├─ spacy_training_nippon_002.json
-│  ├─ spacy_training_nippon_003.json
-│  ├─ spacy_training_nippon_004.json
-│  ├─ spacy_training_sbi_001.json
-│  ├─ spacy_training_sbi_002.json
-│  ├─ spacy_training_sbi_003.json
-│  └─ spacy_training_sbi_004.json
-├─ README.md
-├─ src
-│  ├─ analyze_unknown_sectors.py
-│  ├─ chat_app.py
-│  ├─ clean_portfolio_text.py
-│  ├─ combine_all_v9.py
-│  ├─ combine_axis_icici_v5.py
-│  ├─ combine_axis_icici_v6.py
-│  ├─ combine_axis_v3.py
-│  ├─ combine_axis_v4.py
-│  ├─ config.cfg
-│  ├─ convert_to_spacy.py
-│  ├─ convert_to_spacy_v2.py
-│  ├─ convert_to_spacy_v3.py
-│  ├─ convert_to_spacy_v4.py
-│  ├─ convert_to_spacy_v5.py
-│  ├─ convert_to_spacy_v6.py
-│  ├─ dataset_generator.py
-│  ├─ debug_icici.py
-│  ├─ debug_nippon.py
-│  ├─ debug_rows.py
-│  ├─ debug_sbi.py
-│  ├─ demo.py
-│  ├─ dump_mirae.py
-│  ├─ dump_page_15.py
-│  ├─ dump_raw.py
-│  ├─ entity_extraction.py
-│  ├─ evaluate_real_world.py
-│  ├─ export_neo4j.py
-│  ├─ extract_holdings.py
-│  ├─ factsheet_to_json.py
-│  ├─ fix_v9_whitespace_spans.py
-│  ├─ generate_axis_004_dataset.py
-│  ├─ generate_fund_amc_dataset.py
-│  ├─ generate_hdfc_datasets.py
-│  ├─ generate_hdfc_template.py
-│  ├─ generate_icici_001_dataset.py
-│  ├─ generate_icici_001_v2.py
-│  ├─ generate_icici_002_dataset.py
-│  ├─ generate_icici_003_dataset.py
-│  ├─ generate_icici_004_dataset.py
-│  ├─ generate_ner_dataset.py
-│  ├─ generate_nippon_datasets.py
-│  ├─ generate_nippon_template.py
-│  ├─ generate_sbi_datasets.py
-│  ├─ generate_sbi_template.py
-│  ├─ generate_sector_dataset.py
-│  ├─ generate_spacy_data.py
-│  ├─ generate_v2_dataset.py
-│  ├─ icici_cleaned_dump.txt
-│  ├─ icici_raw_dump.txt
-│  ├─ inspect_fund_amc_dataset.py
-│  ├─ inspect_sector_dataset.py
-│  ├─ knowledge_graph.py
-│  ├─ llm_graph_agent.py
-│  ├─ portfolio_extractor.py
-│  ├─ predict.py
-│  ├─ predict_factsheet.py
-│  ├─ predict_portfolio.py
-│  ├─ split_spacy_data.py
-│  ├─ split_spacy_data_v2.py
-│  ├─ split_spacy_data_v3.py
-│  ├─ split_spacy_data_v4.py
-│  ├─ split_spacy_data_v5.py
-│  ├─ split_spacy_data_v6.py
-│  ├─ test_batch.py
-│  ├─ test_generators.py
-│  ├─ test_model_v6.py
-│  ├─ test_unseen.py
-│  ├─ text_extraction.py
-│  ├─ toc_extractor.py
-│  ├─ toc_extractors
-│  │  ├─ axis.py
-│  │  ├─ hdfc.py
-│  │  ├─ icici.py
-│  │  ├─ nippon.py
-│  │  └─ sbi.py
-│  └─ validate_dataset.py
-├─ synthetic
-├─ training_v7
-│  ├─ model-best
-│  │  ├─ config.cfg
-│  │  ├─ meta.json
-│  │  ├─ ner
-│  │  │  ├─ cfg
-│  │  │  ├─ model
-│  │  │  └─ moves
-│  │  ├─ tok2vec
-│  │  │  ├─ cfg
-│  │  │  └─ model
-│  │  ├─ tokenizer
-│  │  └─ vocab
-│  │     ├─ key2row
-│  │     ├─ lookups.bin
-│  │     ├─ strings.json
-│  │     ├─ vectors
-│  │     └─ vectors.cfg
-│  └─ model-last
-│     ├─ config.cfg
-│     ├─ meta.json
-│     ├─ ner
-│     │  ├─ cfg
-│     │  ├─ model
-│     │  └─ moves
-│     ├─ tok2vec
-│     │  ├─ cfg
-│     │  └─ model
-│     ├─ tokenizer
-│     └─ vocab
-│        ├─ key2row
-│        ├─ lookups.bin
-│        ├─ strings.json
-│        ├─ vectors
-│        └─ vectors.cfg
-├─ training_v8a
-│  ├─ model-best
-│  │  ├─ config.cfg
-│  │  ├─ meta.json
-│  │  ├─ ner
-│  │  │  ├─ cfg
-│  │  │  ├─ model
-│  │  │  └─ moves
-│  │  ├─ tok2vec
-│  │  │  ├─ cfg
-│  │  │  └─ model
-│  │  ├─ tokenizer
-│  │  └─ vocab
-│  │     ├─ key2row
-│  │     ├─ lookups.bin
-│  │     ├─ strings.json
-│  │     ├─ vectors
-│  │     └─ vectors.cfg
-│  └─ model-last
-│     ├─ config.cfg
-│     ├─ meta.json
-│     ├─ ner
-│     │  ├─ cfg
-│     │  ├─ model
-│     │  └─ moves
-│     ├─ tok2vec
-│     │  ├─ cfg
-│     │  └─ model
-│     ├─ tokenizer
-│     └─ vocab
-│        ├─ key2row
-│        ├─ lookups.bin
-│        ├─ strings.json
-│        ├─ vectors
-│        └─ vectors.cfg
-└─ training_v9
-   ├─ model-best
-   │  ├─ config.cfg
-   │  ├─ meta.json
-   │  ├─ ner
-   │  │  ├─ cfg
-   │  │  ├─ model
-   │  │  └─ moves
-   │  ├─ tok2vec
-   │  │  ├─ cfg
-   │  │  └─ model
-   │  ├─ tokenizer
-   │  └─ vocab
-   │     ├─ key2row
-   │     ├─ lookups.bin
-   │     ├─ strings.json
-   │     ├─ vectors
-   │     └─ vectors.cfg
-   └─ model-last
-      ├─ config.cfg
-      ├─ meta.json
-      ├─ ner
-      │  ├─ cfg
-      │  ├─ model
-      │  └─ moves
-      ├─ tok2vec
-      │  ├─ cfg
-      │  └─ model
-      ├─ tokenizer
-      └─ vocab
-         ├─ key2row
-         ├─ lookups.bin
-         ├─ strings.json
-         ├─ vectors
-         └─ vectors.cfg
 
+python factsheet_to_json.py ../raw/factsheets/dsp/DSP_001.pdf
 ```
+
+The script identifies portfolio pages, extracts the relevant text, and processes the holdings using the layout-aware parser.
+
+The resulting structured JSON contains:
+
+- AMC name
+- Fund name
+- Company holdings
+- Sector classifications
+- Holding percentages
+
+A summary containing the number of funds, extracted holdings, and sector coverage is also generated.
+
+### 3. Run the Portfolio Extraction Pipeline
+
+For portfolio extraction using the dedicated parsing script:
+
+```bash
+cd src
+
+python predict_portfolio.py ../raw/factsheets/AXIS_001.pdf
+```
+
+The output is saved as:
+
+```text
+AXIS_001.portfolio.json
+```
+
+This pipeline uses sector dictionaries, aliases, and parsing heuristics to associate company names with portfolio percentages and sector classifications.
+
+### 4. Build the Knowledge Graph
+
+The `knowledge_graph.py` module builds a directed graph from structured factsheet data.
+
+From the `src` directory:
+
+```bash
+python knowledge_graph.py
+```
+
+The module reads structured JSON files from the `raw/factsheets` directory, constructs the graph, and saves it as:
+
+```text
+graph.pkl
+```
+
+If a previously generated graph exists, the module loads it rather than rebuilding it.
+
+The graph can subsequently be queried using the analytical functions defined in the module.
+
+### 5. Export Graph Data to Neo4j
+
+To export the graph into Neo4j-compatible CSV files:
+
+```bash
+python export_neo4j.py
+```
+
+The export generates:
+
+```text
+data/
+└── neo4j/
+    ├── nodes.csv
+    └── edges.csv
+```
+
+The node file contains entity identifiers, names, and labels.
+
+The edge file contains relationship endpoints, relationship types, and holding percentages.
+
+These files can be used with Neo4j's CSV import workflow to construct the corresponding graph database.
+
+### 6. Launch the Financial Knowledge Graph Chat Interface
+
+The repository includes a Streamlit application that supports natural-language queries over the financial knowledge graph.
+
+Run the application from the `src` directory:
+
+```bash
+streamlit run chat_app.py
+```
+
+Enter a Gemini API key in the sidebar to enable natural-language query interpretation.
+
+The application uses Gemini 2.5 Flash to classify user questions into supported query categories. The resulting intent and extracted parameters are passed to the corresponding graph-query functions.
+
+The interface supports questions involving:
+
+- Funds holding a particular company.
+- Holdings within a specified sector.
+- Funds containing two specified companies.
+- Companies appearing across multiple AMCs.
+- Funds investing across multiple sectors.
+- AMC diversification.
+- Company popularity across mutual funds.
+- Sector allocation rankings.
+- Comparisons between AMCs.
+- Similarity between mutual funds.
+
+The graph analysis itself is performed using NetworkX.
+
+## Portfolio Analysis Capabilities
+
+The knowledge graph module includes several analytical operations.
+
+| Analysis | Description |
+|---|---|
+| Company Exposure | Identifies funds holding a particular company and their allocation percentages |
+| Sector Exposure | Calculates AMC exposure to a selected sector |
+| Fund Overlap | Identifies common company holdings between two funds |
+| Fund Similarity | Calculates portfolio similarity using Jaccard similarity |
+| AMC Diversification | Compares AMCs based on the number of represented sectors |
+| Company Popularity | Ranks companies by the number of funds holding them |
+| Sector Ranking | Ranks sectors using aggregated holding percentages |
+| AMC Comparison | Compares company holdings across two AMCs |
+| Similar Fund Discovery | Identifies funds with similar company holdings |
+
+### Fund Similarity
+
+The implementation uses the Jaccard similarity coefficient to compare the holdings of two funds.
+
+The calculation is:
+
+\[
+J(A,B)=\frac{|A\cap B|}{|A\cup B|}
+\]
+
+Where:
+
+- A represents the set of companies held by the first fund.
+- B represents the set of companies held by the second fund.
+- The intersection represents their shared holdings.
+- The union represents all distinct holdings across both funds.
+
+A higher score indicates greater overlap between the two portfolios.
+
+## Model Information and Evaluation
+
+The repository contains multiple iterations of financial NER models, including V6, V7, V8A, and V9.
+
+The V9 model supports five entity categories:
+
+- AMC
+- FUND
+- COMPANY
+- SECTOR
+- PERCENTAGE
+
+According to the committed `training_v9/model-best/meta.json` metadata, the recorded evaluation metrics are:
+
+| Metric | Recorded Score |
+|---|---:|
+| Precision | 97.00% |
+| Recall | 99.09% |
+| F1 Score | 98.04% |
+
+These figures are the model's recorded spaCy evaluation results. They should not be interpreted as independently verified production performance or as a guarantee of accuracy across unseen financial documents.
+
+The repository also contains `evaluate_real_world.py`, which provides an evaluation utility for processing unseen PDF factsheets and generating reports on entity counts, duplicate rates, fragments, and suspicious extractions.
+
+## Dataset and Training Pipeline
+
+The project includes a collection of financial datasets and supporting utilities for preparing spaCy training data.
+
+The dataset development process includes:
+
+1. Extracting text and portfolio information from financial factsheets.
+2. Identifying funds and their associated holdings.
+3. Preparing structured annotations for financial entities.
+4. Converting annotated data into spaCy-compatible formats.
+5. Combining datasets from multiple AMCs.
+6. Splitting the consolidated dataset into training, development, and testing sets.
+7. Validating entity annotations and dataset quality.
+
+The V9 consolidation script combines datasets from Axis, ICICI, HDFC, SBI, and Nippon India.
+
+It uses an 80:10:10 split for training, development, and testing.
+
+Relevant scripts are available in the `src/` directory, including:
+
+- `dataset_generator.py`
+- `generate_ner_dataset.py`
+- `generate_spacy_data.py`
+- `combine_all_v9.py`
+- `validate_dataset.py`
+- `evaluate_real_world.py`
+
+## Repository Limitations
+
+- The pipeline primarily uses text extraction from PDFs. It is not a complete document-layout or vision-based extraction system.
+- The portfolio parser relies on predefined rules and sector dictionaries. Unfamiliar layouts may require additional parsing logic.
+- Table-of-contents extraction currently includes AMC-specific implementations.
+- Financial entity extraction and portfolio relationship reconstruction are separate stages; correctly identifying entities does not automatically guarantee correct association between holdings and percentages.
+- The knowledge graph depends on correctly structured input data.
+- The current natural-language chat interface relies on Gemini API access for intent classification.
+- The lightweight agent in `llm_graph_agent.py` uses predefined intent-matching logic and is not equivalent to the Gemini-backed Streamlit application.
+- Graph analysis results depend on the quality, completeness, and consistency of the underlying factsheets.
+- Some scripts are experimental or AMC-specific and may require changes to their input paths and execution directories.
+
+## Contributing
+
+Contributions are welcome.
+
+For significant changes, open an issue describing the proposed modification before submitting a pull request. Changes to entity extraction, portfolio parsing, graph construction, or analytical operations should include appropriate validation and test cases.
+
+## License
+
+No license file is currently included in this repository. Permission for reuse and redistribution has therefore not been explicitly established.
